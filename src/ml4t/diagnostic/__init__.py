@@ -41,6 +41,7 @@ from . import (
     config,
     core,
     evaluation,
+    exposure,
     integration,
     logging,
     selection,
@@ -66,6 +67,18 @@ from .evaluation import BarrierAnalysis, EvaluationResult, Evaluator
 
 # ValidatedCrossValidation - combines CPCV + DSR in one step
 from .evaluation.validated_cv import ValidatedCrossValidation
+
+# Cross-sectional exposure and neutralization
+from .exposure import (
+    CrossSectionalExposureResult,
+    ExposureAdjustedSignalResult,
+    NeutralizationResult,
+    PortfolioExposureResult,
+    analyze_exposure_adjusted_signal,
+    compute_cross_sectional_exposure,
+    compute_portfolio_exposure,
+    neutralize_cross_sectional,
+)
 
 # Data quality integration
 from .integration.data_contract import (
@@ -116,6 +129,15 @@ __all__ = [
     "SignalResult",
     # Barrier Analysis
     "BarrierAnalysis",
+    # Cross-sectional Exposure
+    "compute_cross_sectional_exposure",
+    "neutralize_cross_sectional",
+    "compute_portfolio_exposure",
+    "analyze_exposure_adjusted_signal",
+    "CrossSectionalExposureResult",
+    "NeutralizationResult",
+    "PortfolioExposureResult",
+    "ExposureAdjustedSignalResult",
     # Configuration (10 primary configs)
     "DiagnosticConfig",
     "StatisticalConfig",
@@ -145,6 +167,7 @@ __all__ = [
     "config",
     "core",
     "evaluation",
+    "exposure",
     "integration",
     "logging",
     "selection",

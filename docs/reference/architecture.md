@@ -20,13 +20,14 @@ Its role is to answer four questions:
 
 ## Public Surfaces
 
-The package exposes six main surfaces:
+The package exposes seven main surfaces:
 
 | Surface | Purpose | Typical entry points |
 |---|---|---|
 | `ml4t.diagnostic` | Convenience imports for common workflows | `ValidatedCrossValidation`, `analyze_signal`, `FeatureSelector` |
 | `ml4t.diagnostic.api` | Stable integration-safe API | `ValidatedCrossValidation`, `FeatureDiagnostics`, `PortfolioAnalysis` |
 | `ml4t.diagnostic.metrics` | Reusable metric and feature-statistic functions | `cross_sectional_ic_series`, `pooled_ic`, `sharpe_ratio`, `analyze_ml_importance` |
+| `ml4t.diagnostic.exposure` | Cross-sectional exposure diagnostics and neutralization | `compute_cross_sectional_exposure`, `neutralize_cross_sectional`, `analyze_exposure_adjusted_signal` |
 | `ml4t.diagnostic.evaluation` | Research and analysis workflows | `FeatureDiagnostics`, `TradeAnalysis`, `PortfolioAnalysis`, factor attribution |
 | `ml4t.diagnostic.splitters` | Time-series CV and fold persistence | `WalkForwardCV`, `CombinatorialCV`, `save_folds()` |
 | `ml4t.diagnostic.visualization` | Plotly figures and report assembly | `plot_cv_folds()`, signal/portfolio/factor plots |
@@ -40,6 +41,7 @@ For production code that values import stability over convenience, prefer
 |---|---|
 | `config/` | Pydantic configuration schemas for diagnostics, signals, trade analysis, reporting, and validated CV |
 | `signal/` | Factor and alpha evaluation: IC, quantiles, spreads, turnover, half-life |
+| `exposure/` | Per-date cross-sectional style/category exposure, residualization, and portfolio exposure |
 | `splitters/` | Walk-forward CV, CPCV, calendar-aware splitting, fold persistence |
 | `evaluation/` | Core analytical workflows: diagnostics, portfolio analysis, trade analysis, stats, factor attribution |
 | `visualization/` | Plotly figures, dashboards, HTML/PDF report assembly |
@@ -60,6 +62,8 @@ These workflows help decide whether a signal or feature is worth modeling:
 
 - `analyze_signal()` computes forward returns, IC summaries, quantile behavior,
   and turnover from factor and price data.
+- `exposure` tools estimate per-date style/category exposure and compare raw
+  versus neutralized signal diagnostics against an existing return or label.
 - `FeatureDiagnostics.run_diagnostics()` runs stationarity, autocorrelation,
   volatility, and distribution checks on a single feature series.
 - `analyze_ml_importance()` and `FeatureSelector` support multivariate triage

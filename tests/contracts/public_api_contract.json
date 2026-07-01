@@ -24,7 +24,15 @@
       "compute_h_statistic",
       "compute_shap_interactions",
       "analyze_ml_importance",
-      "analyze_interactions"
+      "analyze_interactions",
+      "compute_cross_sectional_exposure",
+      "neutralize_cross_sectional",
+      "compute_portfolio_exposure",
+      "analyze_exposure_adjusted_signal",
+      "CrossSectionalExposureResult",
+      "NeutralizationResult",
+      "PortfolioExposureResult",
+      "ExposureAdjustedSignalResult"
     ]
   },
   "absent_exports": {

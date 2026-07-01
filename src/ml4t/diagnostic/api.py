@@ -14,6 +14,16 @@ from ml4t.diagnostic.evaluation.validated_cv import (
     ValidationResult,
     validated_cross_val_score,
 )
+from ml4t.diagnostic.exposure import (
+    CrossSectionalExposureResult,
+    ExposureAdjustedSignalResult,
+    NeutralizationResult,
+    PortfolioExposureResult,
+    analyze_exposure_adjusted_signal,
+    compute_cross_sectional_exposure,
+    compute_portfolio_exposure,
+    neutralize_cross_sectional,
+)
 from ml4t.diagnostic.metrics import (
     analyze_interactions,
     analyze_ml_importance,
@@ -53,4 +63,12 @@ __all__ = [
     "compute_shap_interactions",
     "analyze_ml_importance",
     "analyze_interactions",
+    "compute_cross_sectional_exposure",
+    "neutralize_cross_sectional",
+    "compute_portfolio_exposure",
+    "analyze_exposure_adjusted_signal",
+    "CrossSectionalExposureResult",
+    "NeutralizationResult",
+    "PortfolioExposureResult",
+    "ExposureAdjustedSignalResult",
 ]

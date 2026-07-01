@@ -12,6 +12,7 @@ This reference is organized by import surface rather than by source tree alone.
 | Statistical primitives | `ml4t.diagnostic.evaluation.stats` |
 | Splitters and fold persistence | `ml4t.diagnostic.splitters` |
 | Signal analysis | `ml4t.diagnostic.signal` |
+| Cross-sectional exposure and neutralization | `ml4t.diagnostic.exposure` |
 | Backtest bridges | `ml4t.diagnostic.integration` |
 | Plotly figures and dashboards | `ml4t.diagnostic.visualization` |
 
@@ -25,6 +26,7 @@ cleanup at the package root.
 | Validation workflows | `ValidatedCrossValidation`, `ValidatedCrossValidationConfig`, `validated_cross_val_score`, `ValidationResult`, `ValidationFoldResult` |
 | Diagnostics | `FeatureDiagnostics`, `FeatureDiagnosticsResult`, `TradeAnalysis`, `PortfolioAnalysis`, `BarrierAnalysis` |
 | Signal analysis | `analyze_signal`, `SignalResult` |
+| Exposure and neutralization | `compute_cross_sectional_exposure`, `neutralize_cross_sectional`, `compute_portfolio_exposure`, `analyze_exposure_adjusted_signal` |
 | Splitters | `CombinatorialCV`, `WalkForwardCV` |
 | Metrics | `cross_sectional_ic_series`, `cross_sectional_ic`, `pooled_ic`, `compute_ic_hac_stats`, `compute_mdi_importance`, `compute_permutation_importance`, `compute_shap_importance`, `compute_h_statistic`, `compute_shap_interactions`, `analyze_ml_importance`, `analyze_interactions` |
 
@@ -35,6 +37,7 @@ The package root re-exports the most common classes and configs for interactive 
 | Category | Objects |
 |---|---|
 | Core workflows | `ValidatedCrossValidation`, `FeatureSelector`, `analyze_signal`, `BarrierAnalysis` |
+| Exposure and neutralization | `compute_cross_sectional_exposure`, `neutralize_cross_sectional`, `compute_portfolio_exposure`, `analyze_exposure_adjusted_signal` |
 | Result types | `SignalResult`, data-quality schemas |
 | Configuration | `DiagnosticConfig`, `StatisticalConfig`, `PortfolioConfig`, `TradeConfig`, `SignalConfig`, `EventConfig`, `BarrierConfig`, `ReportConfig`, `RuntimeConfig` |
 | Optional visuals | selected barrier-analysis plot functions when viz dependencies are installed |
@@ -101,6 +104,40 @@ Use `ml4t.diagnostic.metrics` for reusable metric and feature-statistic helpers.
         - maximum_drawdown
         - hit_rate
         - compute_forward_returns
+
+## Cross-Sectional Exposure
+
+Use `ml4t.diagnostic.exposure` when you need to diagnose or remove per-date
+style and category exposure from predictions, single factors, labels, or
+portfolio weights. This is separate from `evaluation.factor`, which attributes
+realized portfolio returns to time-series factor returns.
+
+```python
+from ml4t.diagnostic.exposure import neutralize_cross_sectional
+
+result = neutralize_cross_sectional(
+    data=panel,
+    target_col="momentum_20d",
+    date_col="date",
+    entity_col="symbol",
+    style_cols=["size", "beta", "liquidity"],
+    category_cols=["industry"],
+    output_col="momentum_20d_neutralized",
+)
+```
+
+::: ml4t.diagnostic.exposure
+    options:
+      show_root_heading: true
+      members:
+        - compute_cross_sectional_exposure
+        - neutralize_cross_sectional
+        - compute_portfolio_exposure
+        - analyze_exposure_adjusted_signal
+        - CrossSectionalExposureResult
+        - NeutralizationResult
+        - PortfolioExposureResult
+        - ExposureAdjustedSignalResult
 
 ## Cross-Validation
 
