@@ -15,6 +15,7 @@
       "analyze_signal",
       "SignalResult",
       "CombinatorialCV",
+      "CrossSectionalWalkForwardCV",
       "WalkForwardCV",
       "cross_sectional_ic_series",
       "compute_ic_hac_stats",

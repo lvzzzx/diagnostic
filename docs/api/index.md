@@ -27,7 +27,7 @@ cleanup at the package root.
 | Diagnostics | `FeatureDiagnostics`, `FeatureDiagnosticsResult`, `TradeAnalysis`, `PortfolioAnalysis`, `BarrierAnalysis` |
 | Signal analysis | `analyze_signal`, `SignalResult` |
 | Exposure and neutralization | `compute_cross_sectional_exposure`, `neutralize_cross_sectional`, `compute_portfolio_exposure`, `analyze_exposure_adjusted_signal` |
-| Splitters | `CombinatorialCV`, `WalkForwardCV` |
+| Splitters | `CombinatorialCV`, `WalkForwardCV`, `CrossSectionalWalkForwardCV` |
 | Metrics | `cross_sectional_ic_series`, `cross_sectional_ic`, `pooled_ic`, `compute_ic_hac_stats`, `compute_mdi_importance`, `compute_permutation_importance`, `compute_shap_importance`, `compute_h_statistic`, `compute_shap_interactions`, `analyze_ml_importance`, `analyze_interactions` |
 
 ## Package-Level Convenience API (`ml4t.diagnostic`)
@@ -147,6 +147,7 @@ result = neutralize_cross_sectional(
       members:
         - BaseSplitter
         - CombinatorialCV
+        - CrossSectionalWalkForwardCV
         - CombinatorialConfig
         - WalkForwardCV
         - WalkForwardConfig

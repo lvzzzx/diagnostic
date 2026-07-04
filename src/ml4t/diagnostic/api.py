@@ -36,7 +36,7 @@ from ml4t.diagnostic.metrics import (
     cross_sectional_ic_series,
 )
 from ml4t.diagnostic.signal import SignalResult, analyze_signal
-from ml4t.diagnostic.splitters import CombinatorialCV, WalkForwardCV
+from ml4t.diagnostic.splitters import CombinatorialCV, CrossSectionalWalkForwardCV, WalkForwardCV
 
 __all__ = [
     "ValidatedCrossValidation",
@@ -53,6 +53,7 @@ __all__ = [
     "analyze_signal",
     "SignalResult",
     "CombinatorialCV",
+    "CrossSectionalWalkForwardCV",
     "WalkForwardCV",
     "cross_sectional_ic_series",
     "compute_ic_hac_stats",

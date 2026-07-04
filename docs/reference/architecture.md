@@ -29,7 +29,7 @@ The package exposes seven main surfaces:
 | `ml4t.diagnostic.metrics` | Reusable metric and feature-statistic functions | `cross_sectional_ic_series`, `pooled_ic`, `sharpe_ratio`, `analyze_ml_importance` |
 | `ml4t.diagnostic.exposure` | Cross-sectional exposure diagnostics and neutralization | `compute_cross_sectional_exposure`, `neutralize_cross_sectional`, `analyze_exposure_adjusted_signal` |
 | `ml4t.diagnostic.evaluation` | Research and analysis workflows | `FeatureDiagnostics`, `TradeAnalysis`, `PortfolioAnalysis`, factor attribution |
-| `ml4t.diagnostic.splitters` | Time-series CV and fold persistence | `WalkForwardCV`, `CombinatorialCV`, `save_folds()` |
+| `ml4t.diagnostic.splitters` | Time-series and panel-aware CV plus fold persistence | `WalkForwardCV`, `CrossSectionalWalkForwardCV`, `CombinatorialCV`, `save_folds()` |
 | `ml4t.diagnostic.visualization` | Plotly figures and report assembly | `plot_cv_folds()`, signal/portfolio/factor plots |
 
 For production code that values import stability over convenience, prefer
@@ -42,7 +42,7 @@ For production code that values import stability over convenience, prefer
 | `config/` | Pydantic configuration schemas for diagnostics, signals, trade analysis, reporting, and validated CV |
 | `signal/` | Factor and alpha evaluation: IC, quantiles, spreads, turnover, half-life |
 | `exposure/` | Per-date cross-sectional style/category exposure, residualization, and portfolio exposure |
-| `splitters/` | Walk-forward CV, CPCV, calendar-aware splitting, fold persistence |
+| `splitters/` | Walk-forward CV, cross-sectional panel walk-forward CV, CPCV, calendar-aware splitting, fold persistence |
 | `evaluation/` | Core analytical workflows: diagnostics, portfolio analysis, trade analysis, stats, factor attribution |
 | `visualization/` | Plotly figures, dashboards, HTML/PDF report assembly |
 | `integration/` | Contracts and bridges for `ml4t.data`, `ml4t.engineer`, and `ml4t.backtest` |
@@ -73,7 +73,7 @@ These workflows help decide whether a signal or feature is worth modeling:
 
 These workflows help avoid leakage and false discoveries:
 
-- `WalkForwardCV` and `CombinatorialCV` provide time-aware fold generation.
+- `WalkForwardCV`, `CrossSectionalWalkForwardCV`, and `CombinatorialCV` provide time-aware fold generation for sequences and multi-entity panels.
 - `ValidatedCrossValidation` combines CPCV with DSR in one workflow.
 - `evaluation.stats` provides DSR, MinTRL, PBO, White's Reality Check, RAS,
   and FDR tools.

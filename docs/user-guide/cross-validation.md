@@ -95,6 +95,29 @@ cv = WalkForwardCV(
 )
 ```
 
+## Cross-Sectional Panel Splitting
+
+Use `CrossSectionalWalkForwardCV` when each timestamp contains many entities and
+fold boundaries must keep the whole cross-section together:
+
+```python
+from ml4t.diagnostic.splitters import CrossSectionalWalkForwardCV
+
+cv = CrossSectionalWalkForwardCV(
+    n_splits=5,
+    date_col="date",
+    entity_col="symbol",
+    train_size=756,
+    test_size=60,
+    label_horizon=6,
+    expanding=False,
+)
+
+for train_idx, test_idx in cv.split(panel):
+    train_panel = panel[train_idx]
+    test_panel = panel[test_idx]
+```
+
 ## Validated Cross-Validation
 
 Combine CPCV with DSR validation in one step:
