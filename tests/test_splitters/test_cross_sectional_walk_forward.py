@@ -1,4 +1,4 @@
-"""Tests for CrossSectionalWalkForwardCV."""
+"""Tests for cross-sectional walk-forward splitters."""
 
 from __future__ import annotations
 
@@ -7,7 +7,11 @@ import pandas as pd
 import polars as pl
 import pytest
 
-from ml4t.diagnostic.splitters import CrossSectionalWalkForwardCV
+from ml4t.diagnostic.splitters import (
+    CrossSectionalWalkForwardCV,
+    CrossSectionalWalkForwardFold,
+    CrossSectionalWalkForwardSplit,
+)
 
 
 def _panel(n_dates: int = 12, n_entities: int = 3) -> pl.DataFrame:
@@ -126,3 +130,161 @@ def test_numpy_input_raises_clear_error() -> None:
 
     with pytest.raises(TypeError, match="requires a pandas or Polars DataFrame"):
         list(cv.split(np.arange(20).reshape(10, 2)))
+
+
+def test_protocol_split_returns_train_valid_test_folds() -> None:
+    panel = _panel(n_dates=24, n_entities=4)
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=2,
+        train_size=6,
+        valid_size=3,
+        test_size=2,
+        step_size=4,
+        label_horizon=1,
+    )
+
+    folds = list(splitter.split(panel))
+
+    assert len(folds) == 2
+    assert isinstance(folds[0], CrossSectionalWalkForwardFold)
+    assert panel[folds[0].train_idx].select("date").n_unique() == 6
+    assert panel[folds[0].valid_idx].select("date").n_unique() == 3
+    assert panel[folds[0].test_idx].select("date").n_unique() == 2
+    assert len(folds[0].test_idx) == 8
+
+
+def test_protocol_split_keeps_each_date_atomic() -> None:
+    panel = _panel(n_dates=24, n_entities=5)
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=1,
+        train_size=6,
+        valid_size=3,
+        test_size=2,
+        label_horizon=1,
+    )
+    fold = next(splitter.split(panel))
+
+    train_dates = set(panel[fold.train_idx].get_column("date").to_list())
+    valid_dates = set(panel[fold.valid_idx].get_column("date").to_list())
+    test_dates = set(panel[fold.test_idx].get_column("date").to_list())
+
+    assert train_dates.isdisjoint(valid_dates)
+    assert train_dates.isdisjoint(test_dates)
+    assert valid_dates.isdisjoint(test_dates)
+    for date_value in test_dates:
+        assert panel[fold.test_idx].filter(pl.col("date") == date_value).height == 5
+
+
+def test_protocol_label_horizon_buffers_both_boundaries() -> None:
+    panel = _panel(n_dates=24, n_entities=2)
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=1,
+        train_size=6,
+        valid_size=3,
+        test_size=2,
+        label_horizon=2,
+    )
+    fold = next(splitter.split(panel))
+    all_dates = panel.get_column("date").unique().sort().to_list()
+
+    train_end_pos = all_dates.index(fold.train_end)
+    valid_start_pos = all_dates.index(fold.valid_start)
+    valid_end_pos = all_dates.index(fold.valid_end)
+    test_start_pos = all_dates.index(fold.test_start)
+
+    assert valid_start_pos - train_end_pos == 3
+    assert test_start_pos - valid_end_pos == 3
+
+
+def test_protocol_rolling_train_window_has_fixed_returned_size() -> None:
+    panel = _panel(n_dates=30, n_entities=3)
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=3,
+        train_size=6,
+        valid_size=2,
+        test_size=2,
+        step_size=3,
+        label_horizon=2,
+        expanding=False,
+    )
+
+    for fold in splitter.split(panel):
+        assert panel[fold.train_idx].select("date").n_unique() == 6
+
+
+def test_protocol_expanding_train_window_grows() -> None:
+    panel = _panel(n_dates=30, n_entities=3)
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=3,
+        train_size=6,
+        valid_size=2,
+        test_size=2,
+        step_size=3,
+        label_horizon=1,
+        expanding=True,
+    )
+
+    train_date_counts = [
+        panel[fold.train_idx].select("date").n_unique() for fold in splitter.split(panel)
+    ]
+
+    assert train_date_counts == [6, 9, 12]
+
+
+def test_protocol_fold_summary_includes_all_three_segments() -> None:
+    panel = _panel(n_dates=24, n_entities=3)
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=2,
+        train_size=6,
+        valid_size=3,
+        test_size=2,
+        label_horizon=1,
+    )
+    folds = list(splitter.split(panel))
+
+    summary = splitter.fold_summary_
+
+    assert len(summary) == len(folds)
+    assert {
+        "train_rows",
+        "valid_rows",
+        "test_rows",
+        "train_dates",
+        "valid_dates",
+        "test_dates",
+        "train_entities",
+        "valid_entities",
+        "test_entities",
+        "boundary_buffer_dates",
+    }.issubset(summary.columns)
+    assert summary.iloc[0]["test_entities"] == 3
+    assert summary.iloc[0]["boundary_buffer_dates"] == 1
+
+
+def test_protocol_works_with_pandas_dataframe() -> None:
+    panel = _panel(n_dates=24, n_entities=2).to_pandas()
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=2,
+        train_size=6,
+        valid_size=3,
+        test_size=2,
+    )
+
+    folds = list(splitter.split(panel))
+
+    assert len(folds) == 2
+    assert len(folds[0].valid_idx) == 6
+
+
+def test_protocol_insufficient_dates_raise_clear_error() -> None:
+    panel = _panel(n_dates=10, n_entities=2)
+    splitter = CrossSectionalWalkForwardSplit(
+        n_splits=2,
+        train_size=6,
+        valid_size=3,
+        test_size=2,
+        label_horizon=1,
+    )
+
+    with pytest.raises(ValueError, match="Insufficient dates"):
+        list(splitter.split(panel))

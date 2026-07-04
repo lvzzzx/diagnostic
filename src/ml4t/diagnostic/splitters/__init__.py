@@ -12,7 +12,11 @@ from ml4t.diagnostic.splitters.config import (
     SplitterConfig,
     WalkForwardConfig,
 )
-from ml4t.diagnostic.splitters.cross_sectional import CrossSectionalWalkForwardCV
+from ml4t.diagnostic.splitters.cross_sectional import (
+    CrossSectionalWalkForwardCV,
+    CrossSectionalWalkForwardFold,
+    CrossSectionalWalkForwardSplit,
+)
 from ml4t.diagnostic.splitters.persistence import (
     load_config,
     load_folds,
@@ -27,6 +31,8 @@ __all__ = [
     "CombinatorialCV",
     "CombinatorialConfig",
     "CrossSectionalWalkForwardCV",
+    "CrossSectionalWalkForwardFold",
+    "CrossSectionalWalkForwardSplit",
     "WalkForwardCV",
     "WalkForwardConfig",
     "SplitterConfig",

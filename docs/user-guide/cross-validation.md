@@ -98,7 +98,9 @@ cv = WalkForwardCV(
 ## Cross-Sectional Panel Splitting
 
 Use `CrossSectionalWalkForwardCV` when each timestamp contains many entities and
-fold boundaries must keep the whole cross-section together:
+fold boundaries must keep the whole cross-section together. This is the
+sklearn-compatible two-way form, where `test_idx` is usually a validation or
+out-of-fold segment:
 
 ```python
 from ml4t.diagnostic.splitters import CrossSectionalWalkForwardCV
@@ -117,6 +119,35 @@ for train_idx, test_idx in cv.split(panel):
     train_panel = panel[train_idx]
     test_panel = panel[test_idx]
 ```
+
+Use `CrossSectionalWalkForwardSplit` when a research protocol needs separate
+training, validation, and final out-of-sample test segments:
+
+```python
+from ml4t.diagnostic.splitters import CrossSectionalWalkForwardSplit
+
+splitter = CrossSectionalWalkForwardSplit(
+    n_splits=5,
+    date_col="trade_date",
+    entity_col="symbol",
+    train_size=756,
+    valid_size=126,
+    test_size=126,
+    step_size=126,
+    label_horizon=6,
+    expanding=False,
+)
+
+for fold in splitter.split(panel):
+    train_panel = panel[fold.train_idx]
+    valid_panel = panel[fold.valid_idx]
+    test_panel = panel[fold.test_idx]
+```
+
+All sizes are interpreted in unique date/session units, not rows. The
+train/validation/test windows are expanded back to row indices only after the
+date windows are chosen, so one date's cross-section is never split across
+segments.
 
 ## Validated Cross-Validation
 
